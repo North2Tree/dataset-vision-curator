@@ -1,0 +1,125 @@
+{
+  "name": "dataset-vision-curator",
+  "displayName": "Dataset Vision Curator",
+  "description": "Fast Remote-SSH-friendly dataset image browser with virtualized grid, mark/copy/move workflows, paired cleanup, label translation, and real-time brightness/contrast controls.",
+  "version": "0.1.2",
+  "publisher": "North2Tree",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/North2Tree/dataset-vision-curator.git"
+  },
+  "homepage": "https://github.com/North2Tree/dataset-vision-curator#readme",
+  "bugs": {
+    "url": "https://github.com/North2Tree/dataset-vision-curator/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "dataset",
+    "image viewer",
+    "computer vision",
+    "remote ssh",
+    "brightness",
+    "contrast",
+    "labeling"
+  ],
+  "icon": "media/icon.png",
+  "activationEvents": [
+    "onCommand:datasetCurator.openFolder",
+    "onCommand:datasetCurator.openFromExplorer",
+    "onCommand:datasetCurator.setTargetFolder"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "datasetCurator.openFolder",
+        "title": "Dataset Curator: Open Folder"
+      },
+      {
+        "command": "datasetCurator.openFromExplorer",
+        "title": "Open in Dataset Curator"
+      },
+      {
+        "command": "datasetCurator.setTargetFolder",
+        "title": "Dataset Curator: Set Target Folder"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "datasetCurator.openFromExplorer",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@90"
+        },
+        {
+          "command": "datasetCurator.openFromExplorer",
+          "when": "resourceExtname =~ /\\.(png|jpg|jpeg|webp|gif|bmp|avif)$/i",
+          "group": "navigation@90"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "datasetCurator.openFolder",
+          "when": "workspaceFolderCount >= 0"
+        },
+        {
+          "command": "datasetCurator.setTargetFolder",
+          "when": "workspaceFolderCount >= 0"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Dataset Vision Curator",
+      "properties": {
+        "datasetCurator.recursive": {
+          "type": "boolean",
+          "default": false,
+          "description": "Recursively scan subfolders when opening an image folder."
+        },
+        "datasetCurator.targetPath": {
+          "type": "string",
+          "default": "",
+          "description": "Target directory used by C (copy) and X (move) shortcuts for marked images. Supports ~ and ${workspaceFolder}."
+        },
+        "datasetCurator.translateEndpoint": {
+          "type": "string",
+          "default": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=",
+          "description": "Translation endpoint used for translating image labels to Chinese."
+        },
+        "datasetCurator.defaultBrightness": {
+          "type": "number",
+          "default": 0,
+          "minimum": -500,
+          "maximum": 1000,
+          "description": "Initial relative brightness percentage offset (-500 to 1000, where 0 is original image)."
+        },
+        "datasetCurator.defaultContrast": {
+          "type": "number",
+          "default": 0,
+          "minimum": -500,
+          "maximum": 1000,
+          "description": "Initial relative contrast percentage offset (-500 to 1000, where 0 is original image)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.9.1",
+    "typescript": "^5.4.5"
+  }
+}
