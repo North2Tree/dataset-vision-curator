@@ -1,0 +1,91 @@
+name: Publish extension
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to VS Marketplace, Open VSX and GitHub Releases
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: extension-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: npm ci --no-audit --no-fund
+      - name: Build and verify VSIX
+        run: |
+          npm run package -- --no-dependencies --githubBranch "$GITHUB_SHA" --baseImagesUrl "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/"
+          unzip -tq *.vsix
+          unzip -p *.vsix extension/readme.md > "$RUNNER_TEMP/readme.md"
+          for image in media/icon.png docs/assets/*.png; do
+            git ls-files --error-unmatch "$image"
+            grep -Fq "/$GITHUB_SHA/$image" "$RUNNER_TEMP/readme.md"
+          done
+          sha256sum *.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: '*.vsix'
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: inputs.publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: v${{ needs.build.outputs.version }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check credentials and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          test -n "$VSCE_PAT" || { echo "::error::Missing VSCE_PAT"; exit 1; }
+          test -n "$OVSX_PAT" || { echo "::error::Missing OVSX_PAT"; exit 1; }
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG")
+          jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)' <<< "$refs" || { echo "::error::Tag already exists"; exit 1; }
+      - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund @vscode/vsce@3.9.2 ovsx@1.5.0
+      - name: Visual Studio Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: '"$RUNNER_TEMP/tools/node_modules/.bin/vsce" publish --skip-duplicate --packagePath *.vsix'
+      - name: Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: '"$RUNNER_TEMP/tools/node_modules/.bin/ovsx" publish --skip-duplicate --packagePath *.vsix'
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" *.vsix --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+
