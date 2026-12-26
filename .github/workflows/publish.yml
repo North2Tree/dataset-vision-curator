@@ -66,21 +66,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check credentials and tag
+      - name: Check release tag
         env:
           GH_TOKEN: ${{ github.token }}
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          test -n "$OVSX_PAT" || { echo "::error::Missing OVSX_PAT"; exit 1; }
           refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG")
           jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)' <<< "$refs" || { echo "::error::Tag already exists"; exit 1; }
       - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund @vscode/vsce@4.1.1 ovsx@1.5.0
       - name: Visual Studio Marketplace
         run: '"$RUNNER_TEMP/tools/node_modules/.bin/vsce" publish --oidc --skip-duplicate --packagePath *.vsix'
       - name: Open VSX
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: '"$RUNNER_TEMP/tools/node_modules/.bin/ovsx" publish --skip-duplicate --packagePath *.vsix'
+        run: '"$RUNNER_TEMP/tools/node_modules/.bin/ovsx" publish --trusted-publishing --skip-duplicate --packagePath *.vsix'
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
