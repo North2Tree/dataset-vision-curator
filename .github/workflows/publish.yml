@@ -53,6 +53,7 @@ jobs:
     if: inputs.publish
     permissions:
       contents: write
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -68,18 +69,14 @@ jobs:
       - name: Check credentials and tag
         env:
           GH_TOKEN: ${{ github.token }}
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          test -n "$VSCE_PAT" || { echo "::error::Missing VSCE_PAT"; exit 1; }
           test -n "$OVSX_PAT" || { echo "::error::Missing OVSX_PAT"; exit 1; }
           refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG")
           jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)' <<< "$refs" || { echo "::error::Tag already exists"; exit 1; }
-      - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund @vscode/vsce@3.9.2 ovsx@1.5.0
+      - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund @vscode/vsce@4.1.1 ovsx@1.5.0
       - name: Visual Studio Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: '"$RUNNER_TEMP/tools/node_modules/.bin/vsce" publish --skip-duplicate --packagePath *.vsix'
+        run: '"$RUNNER_TEMP/tools/node_modules/.bin/vsce" publish --oidc --skip-duplicate --packagePath *.vsix'
       - name: Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
@@ -88,4 +85,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$TAG" *.vsix --target "$GITHUB_SHA" --title "$TAG" --generate-notes
-
