@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/North2Tree/dataset-vision-curator/main/media/icon.png" alt="Dataset Vision Curator" width="112" />
+  <img src="./media/icon.png" alt="Dataset Vision Curator" width="112" />
 </p>
 
 <h1 align="center">Dataset Vision Curator</h1>
@@ -19,8 +19,8 @@
   <a href="https://open-vsx.org/extension/North2Tree/dataset-vision-curator">
     <img src="https://img.shields.io/open-vsx/v/North2Tree/dataset-vision-curator?style=flat-square&label=Open%20VSX&color=a855f7" alt="Open VSX Version" />
   </a>
-  <a href="https://github.com/North2Tree/dataset-vision-curator/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/North2Tree/dataset-vision-curator?style=flat-square&color=f59e0b" alt="MIT License" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square" alt="MIT License" />
   </a>
 </p>
 
@@ -31,17 +31,17 @@
 ### Compact Grid & Floating Brightness / Contrast Popover
 Keep 85%+ of your viewport dedicated to images with a single-row topbar, live count &amp; favorite badges, and a frosted-glass **Adjust** popover with one-click dark-image presets (`Original`, `+150%`, `+400%`, `+750%`).
 
-![Grid View and Floating Adjust Popover](https://raw.githubusercontent.com/North2Tree/dataset-vision-curator/main/docs/assets/01-grid-adjust.png)
+![Grid View and Floating Adjust Popover](./docs/assets/01-grid-adjust.png)
 
 ### Non-Destructive Real-Time Low-Light &amp; Exposure Boost
 Inspect shadow details in dark, night-time, or underexposed images—boost brightness and contrast up to `+1000%` live in the viewer **without ever modifying original files on disk**.
 
-![Before and After Low-Light Boost](https://raw.githubusercontent.com/North2Tree/dataset-vision-curator/main/docs/assets/02-dark-boost-compare.png)
+![Before and After Low-Light Boost](./docs/assets/02-dark-boost-compare.png)
 
 ### Cohesive Full-Screen Lightbox with Label Inspection &amp; Translation
 Floating edge arrows maximize viewing area, paired with quick **Mark**, **Adjust**, **Open**, and **Delete** buttons, plus hover-to-inspect `.txt`/`.prompt` labels with one-click copy and Chinese translation.
 
-![Full-Screen Lightbox Preview](https://raw.githubusercontent.com/North2Tree/dataset-vision-curator/main/docs/assets/03-lightbox-preview.png)
+![Full-Screen Lightbox Preview](./docs/assets/03-lightbox-preview.png)
 
 ---
 
